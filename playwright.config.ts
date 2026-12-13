@@ -16,6 +16,11 @@ const READY_URL =
 export default defineConfig({
   testDir: "./e2e",
 
+  globalTimeout:
+    process.env.CI
+      ? 10 * 60 * 1000
+      : undefined,
+
   fullyParallel: false,
 
   forbidOnly: Boolean(process.env.CI),

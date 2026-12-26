@@ -40,10 +40,27 @@ export default function ChatRunner() {
     useState(true);
 
   const abortControllerRef =
-    useRef<AbortController | null>(null);
+  useRef<AbortController | null>(null);
 
-  const messagesContainerRef =
-    useRef<HTMLDivElement | null>(null);
+const inputRef =
+  useRef<HTMLInputElement | null>(null);
+
+const shouldRestoreFocusRef = useRef(false);
+
+const messagesContainerRef =
+  useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+  if (
+    !isStreaming &&
+    shouldRestoreFocusRef.current
+  ) {
+    shouldRestoreFocusRef.current = false;
+
+    inputRef.current?.focus({
+      preventScroll: true,
+    });
+  }
+}, [isStreaming]);
 
   useEffect(() => {
     const container = messagesContainerRef.current;
@@ -59,6 +76,7 @@ export default function ChatRunner() {
   }, [messages, isPinnedToBottom]);
 
   function stopStreaming() {
+    shouldRestoreFocusRef.current = true;
     abortControllerRef.current?.abort();
   }
 
@@ -391,6 +409,7 @@ export default function ChatRunner() {
         </label>
 
         <input
+          ref={inputRef}
           id="chat-message"
           type="text"
           value={input}
